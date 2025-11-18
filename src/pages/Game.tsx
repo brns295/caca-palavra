@@ -2,11 +2,18 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, RotateCcw, Trophy } from "lucide-react";
+import { ArrowLeft, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import { generateBoard } from "@/utils/boardGenerator";
 import { WordBoard } from "@/components/WordBoard";
 import { WordList } from "@/components/WordList";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const Game = () => {
   const navigate = useNavigate();
@@ -14,6 +21,7 @@ const Game = () => {
   const [board, setBoard] = useState<string[][]>([]);
   const [foundWords, setFoundWords] = useState<string[]>([]);
   const [wordPositions, setWordPositions] = useState<Map<string, Array<[number, number]>>>(new Map());
+  const [showCongrats, setShowCongrats] = useState(false);
 
   useEffect(() => {
     const savedWords = localStorage.getItem("wordSearchWords");
@@ -36,14 +44,6 @@ const Game = () => {
     setWordPositions(positions);
   }, [navigate]);
 
-  const resetGame = () => {
-    setFoundWords([]);
-    const { board: newBoard, positions } = generateBoard(words);
-    setBoard(newBoard);
-    setWordPositions(positions);
-    toast.success("Jogo reiniciado!");
-  };
-
   const handleWordFound = (word: string) => {
     if (!foundWords.includes(word)) {
       setFoundWords([...foundWords, word]);
@@ -51,9 +51,7 @@ const Game = () => {
 
       if (foundWords.length + 1 === words.length) {
         setTimeout(() => {
-          toast.success("Parabéns! Você encontrou todas as palavras! 🏆", {
-            duration: 5000,
-          });
+          setShowCongrats(true);
         }, 500);
       }
     }
@@ -79,10 +77,7 @@ const Game = () => {
               </div>
             )}
           </div>
-          <Button variant="outline" onClick={resetGame}>
-            <RotateCcw className="mr-2 h-4 w-4" />
-            Reiniciar
-          </Button>
+          <div className="w-24"></div>
         </div>
 
         <div className="grid lg:grid-cols-[1fr_300px] gap-6">
@@ -103,6 +98,20 @@ const Game = () => {
           </div>
         </div>
       </div>
+
+      <Dialog open={showCongrats} onOpenChange={setShowCongrats}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-2xl text-center">🎉 Parabéns! 🎉</DialogTitle>
+            <DialogDescription className="text-center text-lg pt-4">
+              Você encontrou todas as palavras!
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-center pt-4">
+            <Button onClick={() => navigate("/")}>Voltar ao Menu</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
